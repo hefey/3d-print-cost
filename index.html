@@ -607,16 +607,12 @@
         white-space: nowrap;
       }
 
-      /* Menü Butonları: Yana kaydırmayı tamamen bitirip 2'şerli alt alta sıralama */
+      /* Menü Butonları: Yana kaydırmayı tamamen bitirip 2'şerli alt alta sıralama (6 sekme = 3 satır) */
       .tab-bar {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 6px;
         padding: 6px;
-      }
-      /* 5. Buton (Kâr Filtreleri & Ayarlar) alt satırı tek başına tam kaplar */
-      .tab-bar .tab-btn:last-child {
-        grid-column: span 2;
       }
       .tab-btn {
         min-width: 0;
@@ -670,6 +666,117 @@
       .amort-quick-box {
         padding: 12px;
       }
+      .extra-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ─── Yeni Özellik Stilleri (Toplu Satış, Ekstra, Foto, Analiz) ─── */
+    .bulk-toggle-box {
+      background: rgba(0, 210, 255, 0.05);
+      border: 1px solid rgba(0, 210, 255, 0.25);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .bulk-toggle-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .switch-pill {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700;
+      color: var(--lightning-blue);
+    }
+    .switch-pill input { width: 17px; height: 17px; accent-color: var(--lightning-blue); cursor: pointer; }
+
+    .extra-row {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 0.8fr 32px;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin-bottom: 6px;
+    }
+    .extra-row .btn-del-row {
+      width: 30px; height: 30px; border: none; background: transparent;
+      color: var(--text-muted); cursor: pointer; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .extra-row .btn-del-row:hover { background: var(--danger-bg); color: var(--danger); }
+
+    .profit-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .profit-mode-btn {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .profit-mode-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+    .profit-mode-btn.active {
+      background: rgba(0, 210, 255, 0.14);
+      border-color: var(--lightning-blue);
+      color: var(--lightning-blue);
+    }
+
+    .photo-upload-box {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg-input);
+      border: 1px dashed var(--border-hover);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .photo-thumb {
+      width: 56px; height: 56px; border-radius: var(--radius-sm);
+      object-fit: cover; border: 1px solid var(--border); background: var(--bg-secondary);
+      flex-shrink: 0;
+    }
+    .preset-cover-img {
+      width: 100%; height: 145px; object-fit: cover;
+      border-radius: var(--radius-sm); margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .analytics-filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .analytics-pill {
+      padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--text-secondary);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .analytics-pill.active {
+      background: var(--gradient-lightning); color: #041224; border-color: transparent; font-weight: 700;
+    }
+    .analytics-kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 768px) {
+      .analytics-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .analytics-bar-row {
+      margin-bottom: 12px;
+    }
+    .analytics-bar-head {
+      display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px;
+    }
+    .analytics-bar-track {
+      height: 8px; background: var(--bg-input); border-radius: 6px; overflow: hidden;
+    }
+    .analytics-bar-fill {
+      height: 100%; background: var(--gradient-lightning); border-radius: 6px;
     }
   </style>
 </head>
@@ -731,8 +838,11 @@
     <button class="tab-btn" onclick="switchTab('history')">
       <span>📜</span><span>Baskı Geçmişi</span>
     </button>
+    <button class="tab-btn" onclick="switchTab('analytics')">
+      <span>📊</span><span>Analiz & Rapor</span>
+    </button>
     <button class="tab-btn" onclick="switchTab('settings')">
-      <span>⚙️</span><span>Kâr Filtreleri & Ayarlar</span>
+      <span>⚙️</span><span>Ayarlar & Filtreler</span>
     </button>
   </div>
 
@@ -865,27 +975,85 @@
               </div>
             </div>
 
-            <!-- 5. MADDE: KÂR MARJI & OTOMATİK KADEME ROZETİ -->
+            <!-- TOPLU / TOPTAN SATIŞ SEÇENEĞİ -->
             <div class="form-group" style="grid-column: span 2;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <label class="form-label" style="margin-bottom:0;">Hedef Kâr Marjı</label>
-                <label style="font-size:11px; color:var(--lightning-blue); cursor:pointer; display:flex; align-items:center; gap:4px;">
-                  <input type="checkbox" id="c-auto-profit-toggle" checked onchange="onAutoProfitToggle()">
-                  <span>⚡ Kademeli Otomatik Kâr</span>
-                </label>
+              <div class="bulk-toggle-box">
+                <div class="bulk-toggle-header">
+                  <label class="switch-pill">
+                    <input type="checkbox" id="c-bulk-toggle" onchange="onBulkToggle()">
+                    <span>📦 Toplu / Toptan Satış</span>
+                  </label>
+                  <div id="c-bulk-qty-wrap" style="display:none; width:135px;">
+                    <div class="input-with-unit">
+                      <input type="number" class="form-input" id="c-qty" value="1" min="1" step="1" oninput="liveCalculate()">
+                      <span class="unit">adet</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="c-bulk-hint" style="display:none; font-size:11px; color:var(--text-muted); margin-top:6px;">
+                  💡 Girilen gramaj ve baskı süresi <strong>tüm tablanın (toplam baskının)</strong> değeridir; adet sayısına bölünerek adet başı maliyet & satış hesaplanır.
+                </div>
               </div>
-              <div class="input-with-unit">
+            </div>
+
+            <!-- EKSTRA MALİYETLER (Anahtarlık Halkası, Mıknatıs, Kutu vb.) -->
+            <div class="form-group" style="grid-column: span 2;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+                <label class="form-label" style="margin-bottom:0;">🧩 Ekstra Maliyetler <span class="sub">(Halka, mıknatıs, kutu...)</span></label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <select class="form-select" id="c-extra-preset-select" onchange="addExtraFromTemplate()" style="width:auto; font-size:11.5px; padding:4px 8px;">
+                    <option value="">+ Hazırdan Seç...</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addExtraCostRow()">➕ Ekle</button>
+                </div>
+              </div>
+              <div id="extra-costs-list"></div>
+            </div>
+
+            <!-- KÂR HESAPLAMA YÖNTEMİ (Maliyet Kademesi / Saatlik TL / Süre Kademesi / Manuel) -->
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label" style="margin-bottom:6px;">🎯 Kâr Hesaplama Yöntemi</label>
+              <div class="profit-mode-grid">
+                <button type="button" class="profit-mode-btn active" data-mode="cost_tier" onclick="setProfitMode('cost_tier')">📊 Maliyet Filtresi (%)</button>
+                <button type="button" class="profit-mode-btn" data-mode="hourly_rate" onclick="setProfitMode('hourly_rate')">⏱️ Saatlik Kâr (TL/sa)</button>
+                <button type="button" class="profit-mode-btn" data-mode="hour_tier" onclick="setProfitMode('hour_tier')">⏳ Süre Kademesi (%)</button>
+                <button type="button" class="profit-mode-btn" data-mode="manual" onclick="setProfitMode('manual')">✏️ Manuel (%)</button>
+              </div>
+
+              <div id="profit-input-pct-wrap" class="input-with-unit">
                 <input type="number" class="form-input" id="c-profit" placeholder="45" min="0" max="2000" step="any" oninput="onManualProfitInput()">
                 <span class="unit">%</span>
               </div>
-              <div id="c-tier-badge-wrap" style="margin-top:4px; font-size:11px; display:none;">
-                <span class="badge badge-tier" id="c-tier-badge">⚡ Otomatik Kâr: %150</span>
+
+              <div id="profit-input-hourly-wrap" class="input-with-unit" style="display:none;">
+                <input type="number" class="form-input" id="c-hourly-profit-rate" placeholder="30" min="0" step="any" oninput="liveCalculate()">
+                <span class="unit">TL / saat</span>
+              </div>
+
+              <div id="c-tier-badge-wrap" style="margin-top:5px; font-size:11px; display:none;">
+                <span class="badge badge-tier" id="c-tier-badge">⚡ Otomatik Kâr</span>
               </div>
             </div>
 
             <div class="form-group" style="grid-column: span 2;">
               <label class="form-label">Model / Sipariş Adı (Opsiyonel)</label>
               <input type="text" class="form-input" id="c-job-name" placeholder="Örn: 10'lu Masaüstü Telefon Tutacağı">
+            </div>
+
+            <!-- ÜRÜN FOTOĞRAFI (Teklif Kartı PNG için) -->
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label">📷 Ürün Fotoğrafı <span class="sub">(Opsiyonel - Teklif Kartı PNG için)</span></label>
+              <div class="photo-upload-box">
+                <img id="c-photo-preview" class="photo-thumb" style="display:none;" alt="Önizleme">
+                <div style="flex:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    📁 Fotoğraf Seç
+                    <input type="file" id="c-photo-input" accept="image/*" style="display:none;" onchange="handleCalcPhotoSelect(event)">
+                  </label>
+                  <button type="button" id="c-photo-clear-btn" class="btn btn-danger-outline btn-sm" style="display:none;" onclick="clearCalcPhoto()">Kaldır</button>
+                  <span id="c-photo-status" style="font-size:11px; color:var(--text-muted);">Görsel seçilmedi</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -916,14 +1084,35 @@
             <!-- 7. MADDE: YUVARLANMIŞ BÜYÜK FİYAT KARTLARI (2.5 TL kuralı) -->
             <div class="result-cards-grid">
               <div class="result-stat-card blue-card">
-                <div class="r-label">📦 Net Toplam Maliyet</div>
+                <div class="r-label" id="res-cost-card-title">📦 Net Toplam Maliyet</div>
                 <div class="r-value" id="res-net-cost">0.00 TL</div>
                 <div class="r-sub-value" id="res-net-cost-sub">Hammadde + Makine + Nozzle</div>
               </div>
               <div class="result-stat-card orange-card">
-                <div class="r-label">💰 Satış Fiyatı (Yuvarlanmış)</div>
+                <div class="r-label" id="res-sale-card-title">💰 Satış Fiyatı (Yuvarlanmış)</div>
                 <div class="r-value" id="res-rounded-sale">0 TL</div>
                 <div class="r-sub-value" id="res-exact-sale">Net Hesaplanan: 0.00 TL</div>
+              </div>
+            </div>
+
+            <!-- TOPTAN / ADET BAŞI ÖZET KARTI (Sadece adet > 1 ise görünür) -->
+            <div id="res-bulk-summary-box" style="display:none; background:rgba(0,210,255,0.08); border:1px solid rgba(0,210,255,0.3); border-radius:var(--radius-md); padding:12px 14px; margin-bottom:14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--lightning-blue); margin-bottom:8px;">
+                📦 Toptan / Adet Başı Analiz (<span id="res-bulk-qty-lbl">1</span> Adet)
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center;">
+                <div style="background:var(--bg-input); padding:8px; border-radius:var(--radius-sm);">
+                  <div style="font-size:10px; color:var(--text-muted);">Adet Maliyeti</div>
+                  <div style="font-size:14px; font-weight:700;" id="res-unit-cost">0.00 TL</div>
+                </div>
+                <div style="background:var(--bg-input); padding:8px; border-radius:var(--radius-sm);">
+                  <div style="font-size:10px; color:var(--text-muted);">Adet Satış</div>
+                  <div style="font-size:15px; font-weight:800; color:var(--electric-orange);" id="res-unit-sale">0.00 TL</div>
+                </div>
+                <div style="background:var(--bg-input); padding:8px; border-radius:var(--radius-sm);">
+                  <div style="font-size:10px; color:var(--text-muted);">Adet Kârı</div>
+                  <div style="font-size:14px; font-weight:700; color:var(--success);" id="res-unit-profit">0.00 TL</div>
+                </div>
               </div>
             </div>
 
@@ -949,6 +1138,10 @@
               <div class="b-row">
                 <div class="b-label"><span class="b-dot" style="background:#e056fd;"></span> Nozzle Amortismanı (<span id="res-nozzle-rate">0</span> TL/sa)</div>
                 <div class="b-val" id="res-nozzle-cost">0.00 TL</div>
+              </div>
+              <div class="b-row" id="res-extras-row" style="display:none;">
+                <div class="b-label"><span class="b-dot" style="background:#00cec9;"></span> Ekstra Malzemeler</div>
+                <div class="b-val" id="res-extras-cost">0.00 TL</div>
               </div>
               <div class="b-row">
                 <div class="b-label"><span class="b-dot" style="background:var(--danger);"></span> Risk / Fire Payı (<span id="res-wear-pct">0</span>%)</div>
@@ -977,9 +1170,16 @@
                 <button class="btn btn-secondary" onclick="saveAsPresetPrompt()">
                   ⭐ Hazır Modele Ekle
                 </button>
-                <!-- 2. MADDE: YUVARLANMIŞ TEKLİF KOPYALAMA -->
                 <button class="btn btn-secondary" onclick="copyOfferText()">
-                  📋 Yuvarlanmış Teklifi Kopyala
+                  📋 Teklifi Kopyala
+                </button>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                <button class="btn btn-secondary" onclick="openOfferEditorModal()">
+                  ✏️ Teklifi Düzenle
+                </button>
+                <button class="btn btn-lightning" onclick="downloadOfferCardPng()">
+                  🖼️ Teklif Kartı (PNG)
                 </button>
               </div>
             </div>
@@ -1031,7 +1231,8 @@
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label">Marka</label>
-            <input type="text" class="form-input" id="f-brand" placeholder="Esun, Porima, Bambu..." required>
+            <select class="form-select" id="f-brand-select" onchange="onBrandSelectChange('f')" required></select>
+            <input type="text" class="form-input" id="f-brand-custom" placeholder="Yeni marka adı yazın..." style="display:none; margin-top:6px;">
           </div>
           <div class="form-group">
             <label class="form-label">Tür</label>
@@ -1056,7 +1257,7 @@
           <div class="form-group">
             <label class="form-label">Ambalaj (Gram)</label>
             <div class="input-with-unit">
-              <input type="number" class="form-input" id="f-weight" placeholder="1000" min="1" step="any" required>
+              <input type="number" class="form-input" id="f-weight" value="1000" placeholder="1000" min="1" step="any" required>
               <span class="unit">g</span>
             </div>
           </div>
@@ -1125,9 +1326,44 @@
   </div>
 
   <!-- ══════════════════════════════════════════════════════════
-       TAB 5: AYARLAR & KÂR FİLTRELERİ (5. MADDE)
+       TAB 5: ANALİZ & RAPORLAR (HAFTALIK / AYLIK)
+       ══════════════════════════════════════════════════════════ -->
+  <div id="tab-analytics" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left">
+          <div class="icon-box blue">📊</div>
+          <span>Üretim, Kâr & Performans Analizi</span>
+        </div>
+      </div>
+
+      <div class="analytics-filter-bar" id="analytics-period-bar">
+        <button class="analytics-pill active" onclick="setAnalyticsPeriod('week', this)">📅 Bu Hafta (Son 7 Gün)</button>
+        <button class="analytics-pill" onclick="setAnalyticsPeriod('month', this)">🗓️ Bu Ay</button>
+        <button class="analytics-pill" onclick="setAnalyticsPeriod('prev_month', this)">⏪ Geçen Ay</button>
+        <button class="analytics-pill" onclick="setAnalyticsPeriod('all', this)">♾️ Tüm Zamanlar</button>
+      </div>
+
+      <div class="analytics-kpi-grid" id="analytics-kpi-grid"></div>
+
+      <div class="two-col" style="margin-top:10px;">
+        <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--lightning-blue);">🏆 En Çok Basılan Modeller</h4>
+          <div id="analytics-top-models"></div>
+        </div>
+        <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px;">
+          <h4 style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--electric-orange);">💰 En Kârlı Modeller</h4>
+          <div id="analytics-top-profit"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB 6: AYARLAR & KÂR FİLTRELERİ
        ══════════════════════════════════════════════════════════ -->
   <div id="tab-settings" class="tab-panel">
+    <!-- 1. Maliyet Aralığına Göre Kâr Filtreleri -->
     <div class="card">
       <div class="card-title">
         <div class="card-title-left">
@@ -1135,21 +1371,80 @@
           <span>Otomatik Kâr Filtreleri (Maliyet Aralıklarına Göre)</span>
         </div>
         <button class="btn btn-lightning btn-sm" onclick="addProfitTierRow()">
-          ➕ Yeni Kâr Kuralı Ekle
+          ➕ Yeni Kural Ekle
         </button>
       </div>
-
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
-        Ürünün maliyetine göre otomatik kâr oranları tanımlayın. Örneğin: <strong>0 - 50 TL</strong> arası maliyeti olan küçük parçalara <strong>%150</strong>, 
-        daha büyük parçalara farklı kâr marjları belirleyebilirsiniz. Hesaplama anında uygun kural otomatik uygulanır.
+        Ürünün maliyetine göre otomatik kâr oranları tanımlayın. Örn: <strong>0 - 50 TL</strong> arası maliyete <strong>%150</strong> kâr.
       </p>
-
-      <div id="profit-tiers-container">
-        <!-- Dinamik kademe satırları -->
+      <div id="profit-tiers-container"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-orange" onclick="saveProfitTiers()">💾 Maliyet Filtrelerini Kaydet</button>
       </div>
+    </div>
 
-      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
-        <button class="btn btn-orange" onclick="saveProfitTiers()">💾 Kâr Filtrelerini Kaydet</button>
+    <!-- 2. Saatlik Kâr & Süre Kademesi Ayarları -->
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left">
+          <div class="icon-box blue">⏱️</div>
+          <span>Saatlik Kâr & Süre Kademeleri</span>
+        </div>
+        <button class="btn btn-lightning btn-sm" onclick="addHourlyTierRow()">
+          ➕ Süre Kuralı Ekle
+        </button>
+      </div>
+      <div class="form-group" style="max-width:280px; margin-bottom:16px;">
+        <label class="form-label">Varsayılan Saatlik Sabit Kâr (TL/saat)</label>
+        <div class="input-with-unit">
+          <input type="number" class="form-input" id="cfg-default-hourly-profit" min="0" step="any" placeholder="30">
+          <span class="unit">TL/sa</span>
+        </div>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        Baskı süresine göre otomatik % kâr kuralları (Örn: 0 - 2 saat arası %150 kâr):
+      </p>
+      <div id="hourly-tiers-container"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-orange" onclick="saveHourlySettings()">💾 Saatlik Kâr Ayarlarını Kaydet</button>
+      </div>
+    </div>
+
+    <!-- 3. Sık Kullanılan Ekstra Maliyet Şablonları -->
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left">
+          <div class="icon-box orange">🧩</div>
+          <span>Sık Kullanılan Ekstra Malzemeler</span>
+        </div>
+        <button class="btn btn-lightning btn-sm" onclick="addExtraTemplateRow()">
+          ➕ Malzeme Ekle
+        </button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        Anahtarlık halkası, mıknatıs, vida, kutu gibi sık kullandığınız malzemeleri kaydedin; hesaplama ekranında tek tıkla ekleyin.
+      </p>
+      <div id="extra-templates-container"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-orange" onclick="saveExtraTemplates()">💾 Ekstra Malzemeleri Kaydet</button>
+      </div>
+    </div>
+
+    <!-- 4. Hazır Teklif Mesajı Şablonu -->
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left">
+          <div class="icon-box blue">💬</div>
+          <span>Hazır Teklif Mesajı Şablonu</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="resetOfferTemplate()">🔄 Varsayılana Dön</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.5;">
+        Kullanabileceğiniz değişkenler: <code>{urun}</code>, <code>{sure}</code>, <code>{gram}</code>, <code>{renkler}</code>, <code>{fiyat}</code>, <code>{adet}</code>, <code>{birim_fiyat}</code>, <code>{ekstralar}</code>
+      </p>
+      <textarea id="cfg-offer-template" class="form-input" rows="7" style="font-family:monospace; font-size:12px; line-height:1.5;"></textarea>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-orange" onclick="saveOfferTemplate()">💾 Teklif Şablonunu Kaydet</button>
       </div>
     </div>
   </div>
@@ -1181,26 +1476,33 @@
         📸 Telefon Kamerasını Buraya Tutun
       </div>
       <div style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">
-        Kamera açıldığında çıkan sarı linke dokunun; tüm filamentleriniz ve ayarlarınız telefonunuza yüklenir.
+        Kamera açıldığında çıkan sarı linke dokunun; tüm filamentleriniz ve ayarlarınız aktarılır.
       </div>
       <div id="cloud-qr-wrap" style="display:inline-block; padding:10px; background:#fff; border-radius:var(--radius-sm); box-shadow:0 0 20px rgba(0,210,255,0.15);">
         <img id="cloud-qr-img" src="" alt="Senkronizasyon QR Kodu" style="width:190px; height:190px; display:block;">
+      </div>
+      <div id="cloud-qr-warn" style="display:none; margin-top:10px; padding:10px; border-radius:var(--radius-sm); background:rgba(255,123,0,0.12); border:1px solid var(--electric-orange); font-size:11.5px; color:var(--text-primary); line-height:1.4;">
+        ⚠️ Geçmişiniz çok büyüdüğü için QR kod okunamayabilir. En sorunsuz aktarım için aşağıdaki <strong>"Eşitleme Kodunu Kopyala"</strong> butonunu kullanın.
       </div>
     </div>
 
     <!-- Butonlar -->
     <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
       <button class="btn btn-lightning" onclick="copySyncLink()">
-        📋 Eşitleme Linkini Kopyala (WhatsApp'tan Kendine At)
+        📋 Eşitleme Linkini / Kodunu Kopyala
       </button>
     </div>
 
     <!-- Manuel Metin / Kod ile Eşitleme -->
     <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px;">
-      <div style="font-size:12px; font-weight:700; margin-bottom:4px;">🔗 Veya Başka Cihazdan Gelen Linki/Kodu Yapıştır:</div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" class="form-input" id="cloud-input-code" placeholder="Kopyalanan linki buraya yapıştırın..." style="font-size:11px;">
-        <button class="btn btn-orange btn-sm" onclick="applyPastedSyncLink()">Aktar</button>
+      <div style="font-size:12px; font-weight:700; margin-bottom:4px;">🔗 Başka Cihazdan Gelen Linki/Kodu Yapıştır:</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
+        <strong>Birleştir:</strong> Yeni baskı ve kârları mevcutların üstüne ekler. &nbsp;|&nbsp; <strong>Tam Eşitle:</strong> Bu cihazı diğerinin birebir aynısı yapar.
+      </div>
+      <input type="text" class="form-input" id="cloud-input-code" placeholder="Kopyalanan linki veya kodu buraya yapıştırın..." style="font-size:11px; margin-bottom:8px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-lightning btn-sm" onclick="applyPastedSyncLink('merge')">🔄 Akıllı Birleştir</button>
+        <button class="btn btn-orange btn-sm" onclick="applyPastedSyncLink('replace')">⚡ Tam Eşitle</button>
       </div>
     </div>
   </div>
@@ -1310,6 +1612,21 @@
           </div>
           <div id="pm-filament-rows" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
+
+        <div class="form-group">
+          <label class="form-label">📷 Model Fotoğrafı <span class="sub">(Opsiyonel)</span></label>
+          <div class="photo-upload-box">
+            <img id="pm-photo-preview" class="photo-thumb" style="display:none;" alt="Önizleme">
+            <div style="flex:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                📁 Fotoğraf Seç
+                <input type="file" id="pm-photo-input" accept="image/*" style="display:none;" onchange="handlePresetPhotoSelect(event)">
+              </label>
+              <button type="button" id="pm-photo-clear-btn" class="btn btn-danger-outline btn-sm" style="display:none;" onclick="clearPresetPhoto()">Kaldır</button>
+              <span id="pm-photo-status" style="font-size:11px; color:var(--text-muted);">Görsel yok</span>
+            </div>
+          </div>
+        </div>
       </div>
       <input type="hidden" id="pm-edit-id" value="">
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
@@ -1317,6 +1634,26 @@
         <button type="submit" class="btn btn-lightning">💾 Kaydet</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: TEKLİF METNİ DÜZENLE & KOPYALA
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="offer-editor-modal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header">
+      <h3>✏️ Teklif Mesajını Düzenle</h3>
+      <button class="modal-close" onclick="closeOfferEditorModal()">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+      Müşteriye göndermeden önce mesajı aşağıdan istediğiniz gibi düzenleyebilirsiniz:
+    </p>
+    <textarea id="offer-editor-textarea" class="form-input" rows="9" style="font-size:13px; line-height:1.5; margin-bottom:14px;"></textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary" onclick="closeOfferEditorModal()">İptal</button>
+      <button type="button" class="btn btn-lightning" onclick="copyEditedOfferText()">📋 Düzenlenen Metni Kopyala</button>
+    </div>
   </div>
 </div>
 
@@ -1388,7 +1725,11 @@ const STORAGE_KEYS = {
   amortization: '3dp_amort_v4',
   presets: '3dp_presets_v4',
   history: '3dp_history_v4',
-  profitTiers: '3dp_profit_tiers_v4'
+  profitTiers: '3dp_profit_tiers_v4',
+  hourlyTiers: '3dp_hourly_tiers_v4',
+  extraTemplates: '3dp_extra_templates_v4',
+  offerTemplate: '3dp_offer_template_v4',
+  brands: '3dp_brands_v4'
 };
 
 const DEFAULT_FILAMENTS = [
@@ -1407,16 +1748,48 @@ const DEFAULT_AMORT = {
   defaultProfit: 45,
   completedHours: 0,
   totalProfit: 0,
-  autoProfitEnabled: true
+  autoProfitEnabled: true,
+  profitMode: 'cost_tier',
+  hourlyProfitRate: 30
 };
 
-// 5. MADDE: Varsayılan Kâr Kademeleri
+// 5. MADDE: Varsayılan Kâr Kademeleri (Maliyet)
 const DEFAULT_PROFIT_TIERS = [
   { min: 0, max: 50, profitPct: 150 },
   { min: 50, max: 150, profitPct: 80 },
   { min: 150, max: 350, profitPct: 50 },
   { min: 350, max: 99999, profitPct: 35 }
 ];
+
+// Süreye Göre Varsayılan Kâr Kademeleri (Saat)
+const DEFAULT_HOURLY_TIERS = [
+  { min: 0, max: 2, profitPct: 150 },
+  { min: 2, max: 6, profitPct: 90 },
+  { min: 6, max: 15, profitPct: 60 },
+  { min: 15, max: 9999, profitPct: 40 }
+];
+
+// Sık Kullanılan Ekstra Maliyetler
+const DEFAULT_EXTRA_TEMPLATES = [
+  { name: 'Anahtarlık Halkası', price: 5 },
+  { name: 'Neodyum Mıknatıs', price: 10 },
+  { name: 'Kargo Kutusu & Paketleme', price: 15 }
+];
+
+// Hazır Markalar
+const DEFAULT_BRANDS = ['Porima', 'Esun', 'Bambu Lab', 'Creality', 'Sunlu', 'Filameon', 'PolyMaker', 'Eryone', 'Anycubic', 'Beta'];
+
+// Varsayılan Teklif Mesajı Şablonu
+const DEFAULT_OFFER_TEMPLATE = `⚡ *3D Baskı Fiyat Teklifi*
+🔹 *Model:* {urun}
+📦 *Adet:* {adet} adet
+⏱️ *Baskı Süresi:* {sure}
+⚖️ *Toplam Ağırlık:* {gram} g
+🧵 *Renkler:*
+{renkler}{ekstralar}
+💰 *Toplam Fiyat:* {fiyat} TL{birim_fiyat}
+
+_Sipariş onayınız için bilgi veriniz._`;
 
 const DEFAULT_PRESETS = [
   {
@@ -1452,6 +1825,35 @@ function getProfitTiers() {
   } catch { return DEFAULT_PROFIT_TIERS; }
 }
 function saveProfitTiersData(d) { localStorage.setItem(STORAGE_KEYS.profitTiers, JSON.stringify(d)); }
+
+function getHourlyTiers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.hourlyTiers);
+    return raw ? JSON.parse(raw) : DEFAULT_HOURLY_TIERS;
+  } catch { return DEFAULT_HOURLY_TIERS; }
+}
+function saveHourlyTiersData(d) { localStorage.setItem(STORAGE_KEYS.hourlyTiers, JSON.stringify(d)); }
+
+function getExtraTemplates() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.extraTemplates);
+    return raw ? JSON.parse(raw) : DEFAULT_EXTRA_TEMPLATES;
+  } catch { return DEFAULT_EXTRA_TEMPLATES; }
+}
+function saveExtraTemplatesData(d) { localStorage.setItem(STORAGE_KEYS.extraTemplates, JSON.stringify(d)); }
+
+function getOfferTemplate() {
+  return localStorage.getItem(STORAGE_KEYS.offerTemplate) || DEFAULT_OFFER_TEMPLATE;
+}
+function saveOfferTemplateData(str) { localStorage.setItem(STORAGE_KEYS.offerTemplate, str); }
+
+function getBrands() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.brands);
+    return raw ? JSON.parse(raw) : DEFAULT_BRANDS;
+  } catch { return DEFAULT_BRANDS; }
+}
+function saveBrands(d) { localStorage.setItem(STORAGE_KEYS.brands, JSON.stringify(d)); }
 
 function getPresets() {
   try {
@@ -1522,17 +1924,18 @@ function switchTab(name) {
   
   const buttons = document.querySelectorAll('.tab-btn');
   buttons.forEach(btn => {
-    if (btn.getAttribute('onclick')?.includes(name)) btn.classList.add('active');
+    if (btn.getAttribute('onclick')?.includes(`'${name}'`)) btn.classList.add('active');
   });
 
   const panel = document.getElementById(`tab-${name}`);
   if (panel) panel.classList.add('active');
 
-  if (name === 'calculate') liveCalculate();
+  if (name === 'calculate') { renderExtraTemplateDropdown(); liveCalculate(); }
   if (name === 'presets') renderPresets();
-  if (name === 'filament') renderFilaments();
+  if (name === 'filament') { renderBrandDropdown(); renderFilaments(); }
   if (name === 'history') renderHistoryTable();
-  if (name === 'settings') renderProfitTiersSettings();
+  if (name === 'analytics') renderAnalytics();
+  if (name === 'settings') renderAllSettings();
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1547,8 +1950,12 @@ function loadAmortFields() {
   document.getElementById('cfg-electricity').value = a.electricity !== undefined ? a.electricity : 2.5;
   document.getElementById('c-wear-pct').value = a.wearPct !== undefined ? a.wearPct : 5;
   document.getElementById('c-profit').value = a.defaultProfit || 45;
-  document.getElementById('c-auto-profit-toggle').checked = a.autoProfitEnabled !== false;
+  document.getElementById('c-hourly-profit-rate').value = a.hourlyProfitRate !== undefined ? a.hourlyProfitRate : 30;
 
+  activeProfitMode = a.profitMode || (a.autoProfitEnabled === false ? 'manual' : 'cost_tier');
+  applyProfitModeUI();
+  renderExtraTemplateDropdown();
+  renderBrandDropdown();
   refreshAmortDisplays();
 }
 
@@ -1607,27 +2014,164 @@ function resetAmortCountersPrompt() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   MULTICOLOR CALCULATION ENGINE (1, 5, 6, 7. MADDELER)
+   MULTICOLOR CALCULATION ENGINE + TOPLU SATIŞ + EKSTRA + SAATLİK KÂR
    ════════════════════════════════════════════════════════════ */
 let currentCalcData = null;
-let isManualProfit = false;
+let activeProfitMode = 'cost_tier'; // 'cost_tier' | 'hourly_rate' | 'hour_tier' | 'manual'
+let calcPhotoDataUrl = '';
+let presetPhotoDataUrl = '';
 
-function onAutoProfitToggle() {
-  const chk = document.getElementById('c-auto-profit-toggle').checked;
+function setProfitMode(mode) {
+  activeProfitMode = mode;
   const a = getAmort();
-  a.autoProfitEnabled = chk;
+  a.profitMode = mode;
+  a.autoProfitEnabled = (mode !== 'manual');
   saveAmort(a);
-  isManualProfit = !chk;
+  applyProfitModeUI();
   liveCalculate();
 }
 
+function applyProfitModeUI() {
+  document.querySelectorAll('.profit-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === activeProfitMode);
+  });
+  const pctWrap = document.getElementById('profit-input-pct-wrap');
+  const hourlyWrap = document.getElementById('profit-input-hourly-wrap');
+  if (activeProfitMode === 'hourly_rate') {
+    pctWrap.style.display = 'none';
+    hourlyWrap.style.display = 'block';
+  } else {
+    pctWrap.style.display = 'block';
+    hourlyWrap.style.display = 'none';
+  }
+}
+
 function onManualProfitInput() {
-  isManualProfit = true;
-  document.getElementById('c-auto-profit-toggle').checked = false;
-  const a = getAmort();
-  a.autoProfitEnabled = false;
-  saveAmort(a);
+  if (activeProfitMode !== 'manual') {
+    activeProfitMode = 'manual';
+    const a = getAmort();
+    a.profitMode = 'manual';
+    a.autoProfitEnabled = false;
+    saveAmort(a);
+    applyProfitModeUI();
+  }
   liveCalculate();
+}
+
+function onBulkToggle() {
+  const isBulk = document.getElementById('c-bulk-toggle').checked;
+  document.getElementById('c-bulk-qty-wrap').style.display = isBulk ? 'block' : 'none';
+  document.getElementById('c-bulk-hint').style.display = isBulk ? 'block' : 'none';
+  if (isBulk && (parseInt(document.getElementById('c-qty').value) || 1) < 2) {
+    document.getElementById('c-qty').value = 10;
+  } else if (!isBulk) {
+    document.getElementById('c-qty').value = 1;
+  }
+  liveCalculate();
+}
+
+/* ─── Ekstra Maliyet Satırları ─── */
+function renderExtraTemplateDropdown() {
+  const sel = document.getElementById('c-extra-preset-select');
+  if (!sel) return;
+  const templates = getExtraTemplates();
+  sel.innerHTML = '<option value="">+ Hazırdan Seç...</option>';
+  templates.forEach((t, idx) => {
+    sel.innerHTML += `<option value="${idx}">${escapeHtml(t.name)} (${t.price} TL)</option>`;
+  });
+}
+
+function addExtraFromTemplate() {
+  const sel = document.getElementById('c-extra-preset-select');
+  const idx = sel.value;
+  if (idx === '') return;
+  const templates = getExtraTemplates();
+  const tpl = templates[parseInt(idx)];
+  if (tpl) {
+    const qty = document.getElementById('c-bulk-toggle').checked ? (parseInt(document.getElementById('c-qty').value) || 1) : 1;
+    addExtraCostRow(tpl.name, tpl.price, qty);
+  }
+  sel.value = '';
+}
+
+function addExtraCostRow(name = '', unitPrice = '', qty = 1) {
+  const list = document.getElementById('extra-costs-list');
+  const row = document.createElement('div');
+  row.className = 'extra-row';
+  row.innerHTML = `
+    <input type="text" class="form-input extra-name" placeholder="Malzeme adı (Halka, mıknatıs...)" value="${escapeHtml(name)}" oninput="liveCalculate()">
+    <div class="input-with-unit">
+      <input type="number" class="form-input extra-price" placeholder="0" min="0" step="any" value="${unitPrice}" oninput="liveCalculate()">
+      <span class="unit">TL</span>
+    </div>
+    <div class="input-with-unit">
+      <input type="number" class="form-input extra-qty" placeholder="1" min="1" step="1" value="${qty}" oninput="liveCalculate()">
+      <span class="unit">ad</span>
+    </div>
+    <button type="button" class="btn-del-row" title="Sil" onclick="this.parentElement.remove(); liveCalculate();">✕</button>
+  `;
+  list.appendChild(row);
+  liveCalculate();
+}
+
+/* ─── Fotoğraf Sıkıştırma & Yükleme ─── */
+function compressImageFile(file, maxWidth = 520, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const ratio = Math.min(1, maxWidth / img.width);
+        const w = Math.round(img.width * ratio);
+        const h = Math.round(img.height * ratio);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleCalcPhotoSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    calcPhotoDataUrl = await compressImageFile(file);
+    updateCalcPhotoUI();
+    showToast('Ürün fotoğrafı eklendi!');
+  } catch {
+    showToast('Fotoğraf okunamadı.', 'error');
+  }
+}
+
+function clearCalcPhoto() {
+  calcPhotoDataUrl = '';
+  document.getElementById('c-photo-input').value = '';
+  updateCalcPhotoUI();
+}
+
+function updateCalcPhotoUI() {
+  const prev = document.getElementById('c-photo-preview');
+  const clearBtn = document.getElementById('c-photo-clear-btn');
+  const status = document.getElementById('c-photo-status');
+  if (calcPhotoDataUrl) {
+    prev.src = calcPhotoDataUrl;
+    prev.style.display = 'block';
+    clearBtn.style.display = 'inline-flex';
+    status.textContent = 'Görsel hazır (Teklif Kartına eklenecek)';
+  } else {
+    prev.style.display = 'none';
+    prev.src = '';
+    clearBtn.style.display = 'none';
+    status.textContent = 'Görsel seçilmedi';
+  }
 }
 
 function addFilamentRow(selectedId = '', gramsVal = '') {
@@ -1695,13 +2239,18 @@ function onFilamentRowChange(rowId) {
   liveCalculate();
 }
 
-// 5. MADDE: Maliyet kademesine göre otomatik kâr marjını bul
 function findTierProfit(cost) {
   const tiers = getProfitTiers();
   for (const t of tiers) {
-    if (cost >= t.min && cost < t.max) {
-      return t;
-    }
+    if (cost >= t.min && cost < t.max) return t;
+  }
+  return tiers[tiers.length - 1] || { profitPct: 45 };
+}
+
+function findHourlyTierProfit(hours) {
+  const tiers = getHourlyTiers();
+  for (const t of tiers) {
+    if (hours >= t.min && hours < t.max) return t;
   }
   return tiers[tiers.length - 1] || { profitPct: 45 };
 }
@@ -1732,10 +2281,27 @@ function liveCalculate() {
   document.getElementById('c-sum-weight').textContent = `${totalWeight.toFixed(1)} g`;
   document.getElementById('c-sum-material-cost').textContent = `${totalMaterialCost.toFixed(2)} TL`;
 
+  // Ekstra Maliyetler
+  let extrasTotal = 0;
+  const extrasList = [];
+  document.querySelectorAll('#extra-costs-list .extra-row').forEach(er => {
+    const eName = er.querySelector('.extra-name').value.trim() || 'Ekstra Malzeme';
+    const ePrice = parseFloat(er.querySelector('.extra-price').value) || 0;
+    const eQty = Math.max(1, parseInt(er.querySelector('.extra-qty').value) || 1);
+    if (ePrice > 0) {
+      const lineTotal = ePrice * eQty;
+      extrasTotal += lineTotal;
+      extrasList.push({ name: eName, unitPrice: ePrice, qty: eQty, total: lineTotal });
+    }
+  });
+
   // 1. MADDE: SAAT VE DAKİKA TOPLAMI
   const hoursVal = parseFloat(document.getElementById('c-hours').value) || 0;
   const minutesVal = parseFloat(document.getElementById('c-minutes').value) || 0;
   const totalHours = hoursVal + (minutesVal / 60);
+
+  const isBulk = document.getElementById('c-bulk-toggle').checked;
+  const qty = isBulk ? Math.max(1, parseInt(document.getElementById('c-qty').value) || 1) : 1;
 
   const placeholder = document.getElementById('calc-placeholder');
   const content = document.getElementById('calc-content');
@@ -1758,37 +2324,66 @@ function liveCalculate() {
   const hourlyNozzleAmort = (amort.nozzleHours > 0 && amort.nozzlePrice > 0) ? (amort.nozzlePrice / amort.nozzleHours) : 0;
   const nozzleAmortCost = totalHours * hourlyNozzleAmort;
 
-  const baseCost = totalMaterialCost + electricityCost + printerAmortCost + nozzleAmortCost;
+  const baseCost = totalMaterialCost + electricityCost + printerAmortCost + nozzleAmortCost + extrasTotal;
   const wearPct = parseFloat(document.getElementById('c-wear-pct').value) || 0;
   const wearCost = baseCost * (wearPct / 100);
   const netTotalCost = baseCost + wearCost;
 
-  // 5. MADDE: OTOMATİK KADEME KÂR MARJI
-  const autoProfitOn = document.getElementById('c-auto-profit-toggle').checked;
+  // KÂR HESAPLAMA MODU
   let activeProfitPct = parseFloat(document.getElementById('c-profit').value);
+  let profitAmount = 0;
+  let hourlyRateUsed = parseFloat(document.getElementById('c-hourly-profit-rate').value) || 0;
+  const badgeWrap = document.getElementById('c-tier-badge-wrap');
+  const badgeEl = document.getElementById('c-tier-badge');
 
-  if (autoProfitOn && !isManualProfit) {
-    const matchedTier = findTierProfit(netTotalCost);
-    activeProfitPct = matchedTier.profitPct;
+  if (activeProfitMode === 'cost_tier') {
+    const matched = findTierProfit(netTotalCost);
+    activeProfitPct = matched.profitPct;
     document.getElementById('c-profit').value = activeProfitPct;
-    
-    document.getElementById('c-tier-badge-wrap').style.display = 'block';
-    document.getElementById('c-tier-badge').textContent = `⚡ Otomatik Kâr: %${activeProfitPct} (Maliyet: ${netTotalCost.toFixed(1)} TL için)`;
+    profitAmount = netTotalCost * (activeProfitPct / 100);
+    badgeWrap.style.display = 'block';
+    badgeEl.textContent = `📊 Maliyet Filtresi: %${activeProfitPct} (${netTotalCost.toFixed(1)} TL için)`;
+  } else if (activeProfitMode === 'hour_tier') {
+    const matched = findHourlyTierProfit(totalHours);
+    activeProfitPct = matched.profitPct;
+    document.getElementById('c-profit').value = activeProfitPct;
+    profitAmount = netTotalCost * (activeProfitPct / 100);
+    badgeWrap.style.display = 'block';
+    badgeEl.textContent = `⏳ Süre Kademesi: %${activeProfitPct} (${totalHours.toFixed(1)} saat için)`;
+  } else if (activeProfitMode === 'hourly_rate') {
+    profitAmount = totalHours * hourlyRateUsed;
+    activeProfitPct = netTotalCost > 0 ? Math.round((profitAmount / netTotalCost) * 100) : 0;
+    badgeWrap.style.display = 'block';
+    badgeEl.textContent = `⏱️ Saatlik Kâr: ${hourlyRateUsed} TL/sa × ${totalHours.toFixed(2)} sa = +${profitAmount.toFixed(2)} TL`;
   } else {
-    document.getElementById('c-tier-badge-wrap').style.display = 'none';
+    badgeWrap.style.display = 'none';
     if (isNaN(activeProfitPct)) activeProfitPct = amort.defaultProfit;
+    profitAmount = netTotalCost * (activeProfitPct / 100);
   }
 
-  const profitAmount = netTotalCost * (activeProfitPct / 100);
   const exactSalePrice = netTotalCost + profitAmount;
-
-  // 7. MADDE: EN YAKIN 5 TL'YE YUVARLANMIŞ SATIŞ FİYATI
   const roundedSalePrice = roundToNearest5(exactSalePrice);
+
+  // Adet başı hesaplamalar (Toplam girilen tablanın adet sayısına bölümü)
+  const unitCost = netTotalCost / qty;
+  const unitSaleExact = roundedSalePrice / qty;
+  const unitProfit = (roundedSalePrice - netTotalCost) / qty;
 
   // Ekrana Yazdır
   document.getElementById('res-net-cost').textContent = `${netTotalCost.toFixed(2)} TL`;
   document.getElementById('res-rounded-sale').textContent = `${roundedSalePrice} TL`;
   document.getElementById('res-exact-sale').textContent = `Net Hesaplanan: ${exactSalePrice.toFixed(2)} TL`;
+
+  const bulkBox = document.getElementById('res-bulk-summary-box');
+  if (qty > 1) {
+    bulkBox.style.display = 'block';
+    document.getElementById('res-bulk-qty-lbl').textContent = qty;
+    document.getElementById('res-unit-cost').textContent = `${unitCost.toFixed(2)} TL`;
+    document.getElementById('res-unit-sale').textContent = `${unitSaleExact.toFixed(2)} TL`;
+    document.getElementById('res-unit-profit').textContent = `+${unitProfit.toFixed(2)} TL`;
+  } else {
+    bulkBox.style.display = 'none';
+  }
 
   document.getElementById('res-formatted-time').textContent = formatHoursToHm(totalHours);
   document.getElementById('res-material').textContent = `${totalMaterialCost.toFixed(2)} TL`;
@@ -1797,6 +2392,15 @@ function liveCalculate() {
   document.getElementById('res-amortization').textContent = `${printerAmortCost.toFixed(2)} TL`;
   document.getElementById('res-nozzle-rate').textContent = hourlyNozzleAmort.toFixed(2);
   document.getElementById('res-nozzle-cost').textContent = `${nozzleAmortCost.toFixed(2)} TL`;
+
+  const extrasRow = document.getElementById('res-extras-row');
+  if (extrasTotal > 0) {
+    extrasRow.style.display = 'flex';
+    document.getElementById('res-extras-cost').textContent = `${extrasTotal.toFixed(2)} TL`;
+  } else {
+    extrasRow.style.display = 'none';
+  }
+
   document.getElementById('res-wear-pct').textContent = wearPct;
   document.getElementById('res-wear').textContent = `${wearCost.toFixed(2)} TL`;
   document.getElementById('res-total-cost').textContent = `${netTotalCost.toFixed(2)} TL`;
@@ -1809,8 +2413,12 @@ function liveCalculate() {
     hours: totalHours,
     hoursVal,
     minutesVal,
+    qty,
+    isBulk,
     totalWeight,
     items: usedItems,
+    extras: extrasList,
+    extrasTotal,
     materialCost: totalMaterialCost,
     electricityCost,
     printerAmortCost,
@@ -1818,9 +2426,14 @@ function liveCalculate() {
     wearCost,
     netTotalCost,
     profitPct: activeProfitPct,
+    profitMode: activeProfitMode,
+    hourlyRateUsed,
     profitAmount,
     exactSalePrice,
     roundedSalePrice,
+    unitCost,
+    unitSaleExact,
+    image: calcPhotoDataUrl || '',
     date: new Date().toISOString()
   };
 }
@@ -1828,11 +2441,15 @@ function liveCalculate() {
 function resetCalculator() {
   document.getElementById('multi-filament-list').innerHTML = '';
   addFilamentRow();
+  document.getElementById('extra-costs-list').innerHTML = '';
   document.getElementById('c-hours').value = '';
   document.getElementById('c-minutes').value = '';
   document.getElementById('c-job-name').value = '';
-  isManualProfit = false;
-  document.getElementById('c-auto-profit-toggle').checked = true;
+  document.getElementById('c-bulk-toggle').checked = false;
+  onBulkToggle();
+  clearCalcPhoto();
+  activeProfitMode = 'cost_tier';
+  applyProfitModeUI();
   liveCalculate();
   showToast('Hesaplama alanı sıfırlandı.', 'info');
 }
@@ -1853,11 +2470,22 @@ function recordPrintJob() {
     id: 'h_' + Date.now(),
     name: currentCalcData.name,
     date: new Date().toLocaleString('tr-TR'),
+    isoDate: new Date().toISOString(),
     hours: currentCalcData.hours,
+    hoursVal: currentCalcData.hoursVal,
+    minutesVal: currentCalcData.minutesVal,
+    qty: currentCalcData.qty || 1,
+    isBulk: !!currentCalcData.isBulk,
     grams: currentCalcData.totalWeight,
+    items: currentCalcData.items,
+    extras: currentCalcData.extras || [],
+    profitPct: currentCalcData.profitPct,
+    profitMode: currentCalcData.profitMode,
+    hourlyRateUsed: currentCalcData.hourlyRateUsed,
     netCost: currentCalcData.netTotalCost,
     salePrice: currentCalcData.roundedSalePrice,
-    profit: currentCalcData.profitAmount
+    profit: currentCalcData.profitAmount,
+    image: currentCalcData.image || ''
   });
   saveHistory(history);
 
@@ -1866,24 +2494,160 @@ function recordPrintJob() {
   showToast(`Baskı kaydedildi! Amortismana +${currentCalcData.hours.toFixed(2)} sa eklendi.`);
 }
 
-// 2. MADDE: TEKLİF KOPYALARKEN YUVARLANMIŞ SÜRE VE FİYAT
-function copyOfferText() {
-  if (!currentCalcData) return;
+/* ─── TEKLİF METNİ ŞABLONU, DÜZENLEME & PNG KARTI ─── */
+function buildOfferText() {
+  if (!currentCalcData) return '';
   const d = currentCalcData;
   const filLines = d.items.map(it => `  • ${it.colorName} ${it.brand} ${it.type}: ${it.grams}g`).join('\n');
   const formattedDuration = formatHoursToHm(d.hours);
+  const extrasLine = (d.extras && d.extras.length > 0)
+    ? `\n🧩 *Ekstra:* ` + d.extras.map(ex => `${ex.name} (${ex.qty} ad)`).join(', ')
+    : '';
+  const unitLine = (d.qty > 1)
+    ? `\n📦 *Adet Başı Fiyat:* ${d.unitSaleExact.toFixed(2)} TL`
+    : '';
 
-  const text = `⚡ *3D Baskı Fiyat Teklifi*\n` +
-               `🔹 *Model:* ${d.name}\n` +
-               `⏱️ *Baskı Süresi:* ${formattedDuration}\n` +
-               `⚖️ *Toplam Ağırlık:* ${d.totalWeight.toFixed(1)} g\n` +
-               `🧵 *Renkler:*\n${filLines}\n` +
-               `💰 *Fiyat:* ${d.roundedSalePrice} TL\n` +
-               `\n_Sipariş onayınız için bilgi veriniz._`;
+  let tpl = getOfferTemplate();
+  return tpl
+    .replace(/\{urun\}/g, d.name)
+    .replace(/\{sure\}/g, formattedDuration)
+    .replace(/\{gram\}/g, d.totalWeight.toFixed(1))
+    .replace(/\{renkler\}/g, filLines)
+    .replace(/\{fiyat\}/g, d.roundedSalePrice)
+    .replace(/\{adet\}/g, d.qty || 1)
+    .replace(/\{birim_fiyat\}/g, unitLine)
+    .replace(/\{ekstralar\}/g, extrasLine);
+}
 
+function copyOfferText() {
+  if (!currentCalcData) return;
+  const text = buildOfferText();
   navigator.clipboard.writeText(text).then(() => {
-    showToast(`Teklif metni kopyalandı! (${d.roundedSalePrice} TL, ${formattedDuration}) 📋`);
+    showToast(`Teklif metni kopyalandı! (${currentCalcData.roundedSalePrice} TL) 📋`);
   });
+}
+
+function openOfferEditorModal() {
+  if (!currentCalcData) return;
+  document.getElementById('offer-editor-textarea').value = buildOfferText();
+  document.getElementById('offer-editor-modal').classList.remove('hidden');
+}
+
+function closeOfferEditorModal() {
+  document.getElementById('offer-editor-modal').classList.add('hidden');
+}
+
+function copyEditedOfferText() {
+  const txt = document.getElementById('offer-editor-textarea').value;
+  navigator.clipboard.writeText(txt).then(() => {
+    closeOfferEditorModal();
+    showToast('Düzenlenen teklif metni kopyalandı! 📋');
+  });
+}
+
+function downloadOfferCardPng() {
+  if (!currentCalcData) return;
+  const d = currentCalcData;
+  const canvas = document.createElement('canvas');
+  const W = 900;
+  const H = d.image ? 580 : 420;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Arka plan gradyanı
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#070b14');
+  bg.addColorStop(1, '#0e172a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Üst şimşek çizgisi
+  const accent = ctx.createLinearGradient(0, 0, W, 0);
+  accent.addColorStop(0, '#00d2ff');
+  accent.addColorStop(1, '#ff7b00');
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, W, 8);
+
+  // Başlık
+  ctx.fillStyle = '#00d2ff';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('⚡ 3D PRINT STUDIO • FİYAT TEKLİFİ', 42, 56);
+
+  const textStartX = d.image ? 370 : 42;
+  const maxTextW = W - textStartX - 42;
+
+  const drawDetails = () => {
+    // Ürün Adı
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(d.name.slice(0, 28), textStartX, 120, maxTextW);
+
+    // Detay satırları
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '20px sans-serif';
+    let y = 172;
+    ctx.fillText(`⏱️ Baskı Süresi: ${formatHoursToHm(d.hours)}`, textStartX, y); y += 36;
+    ctx.fillText(`⚖️ Toplam Ağırlık: ${d.totalWeight.toFixed(1)} g`, textStartX, y); y += 36;
+    if (d.qty > 1) {
+      ctx.fillStyle = '#00d2ff';
+      ctx.fillText(`📦 Adet: ${d.qty} adet (${d.unitSaleExact.toFixed(2)} TL / adet)`, textStartX, y);
+      ctx.fillStyle = '#94a3b8';
+      y += 36;
+    }
+    const colorsStr = d.items.map(it => `${it.colorName} (${it.grams}g)`).join(', ');
+    ctx.fillText(`🧵 ${colorsStr.slice(0, 42)}`, textStartX, y, maxTextW);
+
+    // Fiyat Kutusu
+    const boxY = H - 140;
+    ctx.fillStyle = 'rgba(255, 123, 0, 0.14)';
+    ctx.strokeStyle = '#ff7b00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(textStartX, boxY, maxTextW, 92, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffb142';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(d.qty > 1 ? `TOPLAM SATIŞ FİYATI (${d.qty} ADET)` : 'ÖNERİLEN SATIŞ FİYATI', textStartX + 24, boxY + 32);
+
+    ctx.fillStyle = '#ff7b00';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(`${d.roundedSalePrice} TL`, textStartX + 24, boxY + 76);
+
+    const link = document.createElement('a');
+    link.download = `teklif-${(d.name || '3d-baski').replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ_-]/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('Teklif Kartı (PNG) indirildi! 🖼️');
+  };
+
+  if (d.image) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(42, 95, 295, 430, 16);
+      ctx.clip();
+      // Aspect-fill
+      const scale = Math.max(295 / img.width, 430 / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, 42 + (295 - dw) / 2, 95 + (430 - dh) / 2, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(0,210,255,0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(42, 95, 295, 430, 16);
+      ctx.stroke();
+      drawDetails();
+    };
+    img.onerror = drawDetails;
+    img.src = d.image;
+  } else {
+    drawDetails();
+  }
 }
 
 function saveAsPresetPrompt() {
@@ -1892,35 +2656,21 @@ function saveAsPresetPrompt() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   5. MADDE: KÂR FİLTRELERİ / AYARLAR
+   5. MADDE: AYARLAR, KÂR FİLTRELERİ, SAATLİK KÂR, EKSTRALAR, ŞABLON
    ════════════════════════════════════════════════════════════ */
+function renderAllSettings() {
+  renderProfitTiersSettings();
+  renderHourlyTiersSettings();
+  renderExtraTemplatesSettings();
+  document.getElementById('cfg-default-hourly-profit').value = getAmort().hourlyProfitRate ?? 30;
+  document.getElementById('cfg-offer-template').value = getOfferTemplate();
+}
+
 function renderProfitTiersSettings() {
   const tiers = getProfitTiers();
   const container = document.getElementById('profit-tiers-container');
   container.innerHTML = '';
-
-  tiers.forEach((t, idx) => {
-    const row = document.createElement('div');
-    row.className = 'tier-row';
-    row.innerHTML = `
-      <div class="input-with-unit">
-        <input type="number" class="form-input tier-min" value="${t.min}" min="0" step="any" placeholder="Min">
-        <span class="unit">TL</span>
-      </div>
-      <div class="input-with-unit">
-        <input type="number" class="form-input tier-max" value="${t.max}" min="0" step="any" placeholder="Max">
-        <span class="unit">TL</span>
-      </div>
-      <div class="input-with-unit">
-        <input type="number" class="form-input tier-pct" value="${t.profitPct}" min="0" step="any" placeholder="% Kâr">
-        <span class="unit">% Kâr</span>
-      </div>
-      <div>
-        <button type="button" class="btn-del-row" onclick="this.parentElement.parentElement.remove()" title="Sil">✕</button>
-      </div>
-    `;
-    container.appendChild(row);
-  });
+  tiers.forEach(t => addProfitTierRow(t.min, t.max, t.profitPct));
 }
 
 function addProfitTierRow(min = 0, max = 100, pct = 50) {
@@ -1956,27 +2706,159 @@ function saveProfitTiers() {
     const profitPct = parseFloat(r.querySelector('.tier-pct').value) || 40;
     tiers.push({ min, max, profitPct });
   });
-
-  // Küçükten büyüğe sırala
   tiers.sort((a, b) => a.min - b.min);
   saveProfitTiersData(tiers);
   liveCalculate();
-  showToast('Kâr filtreleri başarıyla kaydedildi! ✅');
+  showToast('Maliyet kâr filtreleri kaydedildi! ✅');
+}
+
+function renderHourlyTiersSettings() {
+  const tiers = getHourlyTiers();
+  const container = document.getElementById('hourly-tiers-container');
+  container.innerHTML = '';
+  tiers.forEach(t => addHourlyTierRow(t.min, t.max, t.profitPct));
+}
+
+function addHourlyTierRow(min = 0, max = 5, pct = 100) {
+  const container = document.getElementById('hourly-tiers-container');
+  const row = document.createElement('div');
+  row.className = 'tier-row';
+  row.innerHTML = `
+    <div class="input-with-unit">
+      <input type="number" class="form-input htier-min" value="${min}" min="0" step="any" placeholder="Min">
+      <span class="unit">sa</span>
+    </div>
+    <div class="input-with-unit">
+      <input type="number" class="form-input htier-max" value="${max}" min="0" step="any" placeholder="Max">
+      <span class="unit">sa</span>
+    </div>
+    <div class="input-with-unit">
+      <input type="number" class="form-input htier-pct" value="${pct}" min="0" step="any" placeholder="% Kâr">
+      <span class="unit">% Kâr</span>
+    </div>
+    <div>
+      <button type="button" class="btn-del-row" onclick="this.parentElement.parentElement.remove()" title="Sil">✕</button>
+    </div>
+  `;
+  container.appendChild(row);
+}
+
+function saveHourlySettings() {
+  const rate = parseFloat(document.getElementById('cfg-default-hourly-profit').value) || 0;
+  const a = getAmort();
+  a.hourlyProfitRate = rate;
+  saveAmort(a);
+  document.getElementById('c-hourly-profit-rate').value = rate;
+
+  const rows = document.querySelectorAll('#hourly-tiers-container .tier-row');
+  const tiers = [];
+  rows.forEach(r => {
+    const min = parseFloat(r.querySelector('.htier-min').value) || 0;
+    const max = parseFloat(r.querySelector('.htier-max').value) || 9999;
+    const profitPct = parseFloat(r.querySelector('.htier-pct').value) || 40;
+    tiers.push({ min, max, profitPct });
+  });
+  tiers.sort((a, b) => a.min - b.min);
+  saveHourlyTiersData(tiers);
+  liveCalculate();
+  showToast('Saatlik kâr ayarları kaydedildi! ✅');
+}
+
+function renderExtraTemplatesSettings() {
+  const items = getExtraTemplates();
+  const container = document.getElementById('extra-templates-container');
+  container.innerHTML = '';
+  items.forEach(it => addExtraTemplateRow(it.name, it.price));
+}
+
+function addExtraTemplateRow(name = '', price = 5) {
+  const container = document.getElementById('extra-templates-container');
+  const row = document.createElement('div');
+  row.className = 'tier-row';
+  row.style.gridTemplateColumns = '2fr 1fr 36px';
+  row.innerHTML = `
+    <input type="text" class="form-input ext-tpl-name" value="${escapeHtml(name)}" placeholder="Malzeme adı...">
+    <div class="input-with-unit">
+      <input type="number" class="form-input ext-tpl-price" value="${price}" min="0" step="any">
+      <span class="unit">TL</span>
+    </div>
+    <div>
+      <button type="button" class="btn-del-row" onclick="this.parentElement.parentElement.remove()" title="Sil">✕</button>
+    </div>
+  `;
+  container.appendChild(row);
+}
+
+function saveExtraTemplates() {
+  const rows = document.querySelectorAll('#extra-templates-container .tier-row');
+  const list = [];
+  rows.forEach(r => {
+    const name = r.querySelector('.ext-tpl-name').value.trim();
+    const price = parseFloat(r.querySelector('.ext-tpl-price').value) || 0;
+    if (name) list.push({ name, price });
+  });
+  saveExtraTemplatesData(list);
+  renderExtraTemplateDropdown();
+  showToast('Sık kullanılan ekstra malzemeler kaydedildi! ✅');
+}
+
+function saveOfferTemplate() {
+  const txt = document.getElementById('cfg-offer-template').value;
+  saveOfferTemplateData(txt);
+  showToast('Teklif mesajı şablonu kaydedildi! ✅');
+}
+
+function resetOfferTemplate() {
+  document.getElementById('cfg-offer-template').value = DEFAULT_OFFER_TEMPLATE;
+  saveOfferTemplateData(DEFAULT_OFFER_TEMPLATE);
+  showToast('Teklif şablonu varsayılana döndürüldü.', 'info');
 }
 
 /* ════════════════════════════════════════════════════════════
-   FILAMENT İŞLEMLERİ (step="any")
+   FILAMENT İŞLEMLERİ (MARKA SEÇİMİ, 1000G VARSAYILAN, KOPYALA)
    ════════════════════════════════════════════════════════════ */
+function renderBrandDropdown(selectedBrand = '') {
+  const sel = document.getElementById('f-brand-select');
+  if (!sel) return;
+  const brands = getBrands();
+  sel.innerHTML = brands.map(b => `<option value="${escapeHtml(b)}" ${b === selectedBrand ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('') +
+    `<option value="__custom__">+ Yeni Marka Ekle...</option>`;
+  onBrandSelectChange('f');
+}
+
+function onBrandSelectChange(prefix) {
+  const sel = document.getElementById(`${prefix}-brand-select`);
+  const custom = document.getElementById(`${prefix}-brand-custom`);
+  if (!sel || !custom) return;
+  if (sel.value === '__custom__') {
+    custom.style.display = 'block';
+    custom.required = true;
+    custom.focus();
+  } else {
+    custom.style.display = 'none';
+    custom.required = false;
+  }
+}
+
 function handleFilamentSubmit(e) {
   e.preventDefault();
-  const brand = document.getElementById('f-brand').value.trim();
+  const sel = document.getElementById('f-brand-select').value;
+  let brand = sel === '__custom__' ? document.getElementById('f-brand-custom').value.trim() : sel;
+  if (sel === '__custom__' && brand) {
+    const brands = getBrands();
+    if (!brands.some(b => b.toLowerCase() === brand.toLowerCase())) {
+      brands.push(brand);
+      saveBrands(brands);
+    }
+  }
+
   const type = document.getElementById('f-type').value;
   const color = document.getElementById('f-color').value;
   const colorName = document.getElementById('f-color-name').value.trim();
   const weight = parseFloat(document.getElementById('f-weight').value);
   const price = parseFloat(document.getElementById('f-price').value);
 
-  if (!brand || !type || !colorName || !weight || !price) {
+  if (!brand || !type || !colorName || !weight || isNaN(price)) {
     showToast('Tüm alanları doldurun.', 'error');
     return;
   }
@@ -1990,9 +2872,31 @@ function handleFilamentSubmit(e) {
   });
 
   saveFilaments(filaments);
+  renderBrandDropdown(brand);
   renderFilaments();
-  document.getElementById('filament-form').reset();
+  document.getElementById('f-color-name').value = '';
+  document.getElementById('f-weight').value = 1000;
   showToast(`${brand} ${type} (${colorName}) eklendi!`);
+}
+
+function copyFilamentToForm(id) {
+  const f = getFilaments().find(x => x.id === id);
+  if (!f) return;
+  const brands = getBrands();
+  if (!brands.some(b => b.toLowerCase() === f.brand.toLowerCase())) {
+    brands.push(f.brand);
+    saveBrands(brands);
+  }
+  renderBrandDropdown(f.brand);
+  document.getElementById('f-type').value = f.type;
+  document.getElementById('f-color').value = f.color;
+  document.getElementById('f-weight').value = f.weight || 1000;
+  document.getElementById('f-price').value = f.price;
+  const cn = document.getElementById('f-color-name');
+  cn.value = '';
+  cn.focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast(`${f.brand} ${f.type} bilgileri kopyalandı! Sadece yeni rengi yazıp ekleyin. 🎨`, 'info');
 }
 
 function deleteFilament(id) {
@@ -2089,7 +2993,8 @@ function renderFilaments() {
             <td>${f.price.toFixed(2)} TL</td>
             <td style="font-weight:700; color:var(--lightning-blue);">${f.pricePerKg.toFixed(2)} TL</td>
             <td style="font-weight:700; color:var(--lightning-blue);">${f.pricePerG.toFixed(4)} TL</td>
-            <td style="text-align:right;">
+            <td style="text-align:right; white-space:nowrap;">
+              <button class="btn btn-secondary btn-icon btn-sm" title="Kopyala (Yeni Renk Ekle)" onclick="copyFilamentToForm('${f.id}')">📋</button>
               <button class="btn btn-secondary btn-icon btn-sm" title="Düzenle" onclick="openEditModal('${f.id}')">✏️</button>
               <button class="btn btn-danger-outline btn-icon btn-sm" title="Sil" onclick="deleteFilament('${f.id}')">🗑️</button>
             </td>
@@ -2148,6 +3053,7 @@ function renderPresets() {
     return `
       <div class="preset-card">
         <div>
+          ${p.image ? `<img src="${p.image}" class="preset-cover-img" alt="${escapeHtml(p.name)}">` : ''}
           <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
             <strong style="font-size:15px;">${escapeHtml(p.name)}</strong>
             <div style="display:flex; gap:4px;">
@@ -2200,21 +3106,61 @@ function deletePreset(id) {
   );
 }
 
+async function handlePresetPhotoSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    presetPhotoDataUrl = await compressImageFile(file);
+    updatePresetPhotoUI();
+    showToast('Model fotoğrafı hazır!');
+  } catch {
+    showToast('Fotoğraf okunamadı.', 'error');
+  }
+}
+
+function clearPresetPhoto() {
+  presetPhotoDataUrl = '';
+  const inp = document.getElementById('pm-photo-input');
+  if (inp) inp.value = '';
+  updatePresetPhotoUI();
+}
+
+function updatePresetPhotoUI() {
+  const prev = document.getElementById('pm-photo-preview');
+  const clearBtn = document.getElementById('pm-photo-clear-btn');
+  const status = document.getElementById('pm-photo-status');
+  if (!prev) return;
+  if (presetPhotoDataUrl) {
+    prev.src = presetPhotoDataUrl;
+    prev.style.display = 'block';
+    clearBtn.style.display = 'inline-flex';
+    status.textContent = 'Görsel seçildi';
+  } else {
+    prev.style.display = 'none';
+    prev.src = '';
+    clearBtn.style.display = 'none';
+    status.textContent = 'Görsel yok';
+  }
+}
+
 function openNewPresetModal(fromCalc = null) {
   document.getElementById('pm-edit-id').value = '';
   document.getElementById('preset-modal-title').textContent = '⭐ Yeni Hazır Model';
   document.getElementById('preset-form').reset();
   document.getElementById('pm-filament-rows').innerHTML = '';
+  presetPhotoDataUrl = '';
 
   if (fromCalc) {
     document.getElementById('pm-name').value = fromCalc.name;
     document.getElementById('pm-hours').value = fromCalc.hours;
     document.getElementById('pm-profit').value = fromCalc.profitPct;
     fromCalc.items.forEach(it => addPresetFilamentRow(it.filamentId, it.grams));
+    if (fromCalc.image) presetPhotoDataUrl = fromCalc.image;
   } else {
     document.getElementById('pm-profit').value = getAmort().defaultProfit;
     addPresetFilamentRow();
   }
+  updatePresetPhotoUI();
   document.getElementById('preset-modal').classList.remove('hidden');
 }
 
@@ -2229,6 +3175,8 @@ function editPreset(id) {
   document.getElementById('pm-desc').value = p.desc || '';
   document.getElementById('pm-hours').value = p.hours;
   document.getElementById('pm-profit').value = p.profitPct;
+  presetPhotoDataUrl = p.image || '';
+  updatePresetPhotoUI();
 
   const container = document.getElementById('pm-filament-rows');
   container.innerHTML = '';
@@ -2287,9 +3235,9 @@ function handlePresetSubmit(e) {
   const presets = getPresets();
   if (editId) {
     const idx = presets.findIndex(x => x.id === editId);
-    if (idx !== -1) presets[idx] = { ...presets[idx], name, desc, hours, profitPct, items };
+    if (idx !== -1) presets[idx] = { ...presets[idx], name, desc, hours, profitPct, items, image: presetPhotoDataUrl };
   } else {
-    presets.push({ id: 'p_' + Date.now(), name, desc, hours, profitPct, items });
+    presets.push({ id: 'p_' + Date.now(), name, desc, hours, profitPct, items, image: presetPhotoDataUrl });
   }
 
   savePresets(presets);
@@ -2306,7 +3254,6 @@ function loadPresetToCalculator(id) {
   switchTab('calculate');
   document.getElementById('c-job-name').value = p.name;
   
-  // Saati ve dakikayı bölüştür
   const totalH = p.hours || 0;
   const h = Math.floor(totalH);
   const m = Math.round((totalH - h) * 60);
@@ -2314,8 +3261,11 @@ function loadPresetToCalculator(id) {
   document.getElementById('c-minutes').value = m > 0 ? m : '';
   
   document.getElementById('c-profit').value = p.profitPct;
-  isManualProfit = true;
-  document.getElementById('c-auto-profit-toggle').checked = false;
+  activeProfitMode = 'manual';
+  applyProfitModeUI();
+
+  calcPhotoDataUrl = p.image || '';
+  updateCalcPhotoUI();
 
   const list = document.getElementById('multi-filament-list');
   list.innerHTML = '';
@@ -2327,7 +3277,7 @@ function loadPresetToCalculator(id) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   4. MADDE: BASKI GEÇMİŞİ & AMORTİSMAN/KÂR DÜŞME
+   4. MADDE: BASKI GEÇMİŞİ, TEKRAR EKLEME & AMORTİSMAN DÜŞME
    ════════════════════════════════════════════════════════════ */
 function renderHistoryTable() {
   const history = getHistory();
@@ -2340,17 +3290,227 @@ function renderHistoryTable() {
   tbody.innerHTML = history.map(h => `
     <tr>
       <td style="color:var(--text-muted); font-size:12px;">${h.date}</td>
-      <td><strong>${escapeHtml(h.name)}</strong></td>
+      <td>
+        <strong>${escapeHtml(h.name)}</strong>
+        ${(h.qty && h.qty > 1) ? `<span class="badge badge-pla" style="margin-left:4px;">${h.qty} ad</span>` : ''}
+      </td>
       <td>${formatHoursToHm(h.hours)}</td>
       <td>${h.grams?.toFixed(1) || '-'} g</td>
       <td>${h.netCost?.toFixed(2) || '-'} TL</td>
       <td style="color:var(--electric-orange); font-weight:700;">${h.salePrice || '-'} TL</td>
       <td style="color:var(--lightning-blue); font-weight:700;">+${h.profit?.toFixed(2) || '-'} TL</td>
-      <td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-secondary btn-icon btn-sm" title="Tekrar Hesapla (Forma Yükle)" onclick="recalculateFromHistory('${h.id}')">🧮</button>
+        <button class="btn btn-lightning btn-icon btn-sm" title="Aynısını Tekrar Ekle (+1 Basıldı)" onclick="duplicateHistoryJob('${h.id}')">➕1</button>
         <button class="btn btn-danger-outline btn-icon btn-sm" title="Kaydı Sil (Amortismandan düşülür)" onclick="deleteHistoryItem('${h.id}')">🗑️</button>
       </td>
     </tr>
   `).join('');
+}
+
+function recalculateFromHistory(id) {
+  const h = getHistory().find(x => x.id === id);
+  if (!h) return;
+
+  switchTab('calculate');
+  document.getElementById('c-job-name').value = h.name || '';
+  const totalH = h.hours || 0;
+  const hVal = h.hoursVal !== undefined ? h.hoursVal : Math.floor(totalH);
+  const mVal = h.minutesVal !== undefined ? h.minutesVal : Math.round((totalH - Math.floor(totalH)) * 60);
+  document.getElementById('c-hours').value = hVal > 0 ? hVal : '';
+  document.getElementById('c-minutes').value = mVal > 0 ? mVal : '';
+
+  // Toplu satış
+  const isBulk = !!(h.isBulk || (h.qty && h.qty > 1));
+  document.getElementById('c-bulk-toggle').checked = isBulk;
+  document.getElementById('c-qty').value = h.qty || 1;
+  onBulkToggle();
+
+  // Filamentler
+  const list = document.getElementById('multi-filament-list');
+  list.innerHTML = '';
+  if (h.items && h.items.length > 0) {
+    h.items.forEach(it => addFilamentRow(it.filamentId, it.grams));
+  } else {
+    addFilamentRow('', h.grams || '');
+  }
+
+  // Ekstra maliyetler
+  const extList = document.getElementById('extra-costs-list');
+  extList.innerHTML = '';
+  if (h.extras && h.extras.length > 0) {
+    h.extras.forEach(ex => addExtraCostRow(ex.name, ex.unitPrice, ex.qty));
+  }
+
+  // Kâr modu
+  if (h.profitMode) {
+    activeProfitMode = h.profitMode;
+    if (h.hourlyRateUsed !== undefined) document.getElementById('c-hourly-profit-rate').value = h.hourlyRateUsed;
+    if (h.profitPct !== undefined) document.getElementById('c-profit').value = h.profitPct;
+  } else if (h.profitPct !== undefined) {
+    activeProfitMode = 'manual';
+    document.getElementById('c-profit').value = h.profitPct;
+  }
+  applyProfitModeUI();
+
+  calcPhotoDataUrl = h.image || '';
+  updateCalcPhotoUI();
+
+  liveCalculate();
+  showToast(`"${h.name}" hesaplama ekranına yüklendi!`);
+}
+
+function duplicateHistoryJob(id) {
+  const history = getHistory();
+  const h = history.find(x => x.id === id);
+  if (!h) return;
+
+  const amort = getAmort();
+  amort.completedHours = (amort.completedHours || 0) + (h.hours || 0);
+  amort.totalProfit = (amort.totalProfit || 0) + (h.profit || 0);
+  saveAmort(amort);
+
+  const copy = {
+    ...h,
+    id: 'h_' + Date.now(),
+    date: new Date().toLocaleString('tr-TR'),
+    isoDate: new Date().toISOString()
+  };
+  history.unshift(copy);
+  saveHistory(history);
+
+  refreshAmortDisplays();
+  renderHistoryTable();
+  showToast(`"${h.name}" tekrar eklendi! (+${(h.hours || 0).toFixed(2)} sa) ⚡`);
+}
+
+/* ════════════════════════════════════════════════════════════
+   AYLIK / HAFTALIK ANALİZ RAPORU
+   ════════════════════════════════════════════════════════════ */
+let currentAnalyticsPeriod = 'week';
+
+function setAnalyticsPeriod(period, btnEl) {
+  currentAnalyticsPeriod = period;
+  document.querySelectorAll('#analytics-period-bar .analytics-pill').forEach(p => p.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderAnalytics();
+}
+
+function parseHistoryDate(h) {
+  if (h.isoDate) {
+    const d = new Date(h.isoDate);
+    if (!isNaN(d.getTime())) return d;
+  }
+  // Eski TR formatı "12.11.2026 14:30:00" parse
+  if (h.date && typeof h.date === 'string') {
+    const m = h.date.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (m) return new Date(parseInt(m[3]), parseInt(m[2]) - 1, parseInt(m[1]));
+  }
+  return new Date();
+}
+
+function renderAnalytics() {
+  const history = getHistory();
+  const now = new Date();
+  const filtered = history.filter(h => {
+    if (currentAnalyticsPeriod === 'all') return true;
+    const d = parseHistoryDate(h);
+    if (currentAnalyticsPeriod === 'week') {
+      const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+      return diffDays <= 7 && diffDays >= -1;
+    }
+    if (currentAnalyticsPeriod === 'month') {
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }
+    if (currentAnalyticsPeriod === 'prev_month') {
+      const prevM = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+      const prevY = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+      return d.getMonth() === prevM && d.getFullYear() === prevY;
+    }
+    return true;
+  });
+
+  let totalRevenue = 0, totalProfit = 0, totalCost = 0, totalHours = 0, totalGrams = 0, totalUnits = 0;
+  const modelMap = {};
+
+  filtered.forEach(h => {
+    totalRevenue += (h.salePrice || 0);
+    totalProfit += (h.profit || 0);
+    totalCost += (h.netCost || 0);
+    totalHours += (h.hours || 0);
+    totalGrams += (h.grams || 0);
+    const q = h.qty || 1;
+    totalUnits += q;
+
+    const key = h.name || '3D Baskı';
+    if (!modelMap[key]) modelMap[key] = { name: key, count: 0, units: 0, profit: 0, revenue: 0 };
+    modelMap[key].count += 1;
+    modelMap[key].units += q;
+    modelMap[key].profit += (h.profit || 0);
+    modelMap[key].revenue += (h.salePrice || 0);
+  });
+
+  document.getElementById('analytics-kpi-grid').innerHTML = `
+    <div class="mq-card green">
+      <div class="mq-val" style="color:var(--success);">${totalRevenue.toFixed(0)} TL</div>
+      <div class="mq-lbl">Toplam Ciro</div>
+    </div>
+    <div class="mq-card blue">
+      <div class="mq-val" style="color:var(--lightning-blue);">+${totalProfit.toFixed(0)} TL</div>
+      <div class="mq-lbl">Toplam Net Kâr</div>
+    </div>
+    <div class="mq-card orange">
+      <div class="mq-val" style="color:var(--electric-orange);">${totalCost.toFixed(0)} TL</div>
+      <div class="mq-lbl">Toplam Maliyet</div>
+    </div>
+    <div class="mq-card blue">
+      <div class="mq-val">${totalHours.toFixed(1)} sa</div>
+      <div class="mq-lbl">Çalışma Süresi</div>
+    </div>
+    <div class="mq-card orange">
+      <div class="mq-val">${totalGrams.toFixed(0)} g</div>
+      <div class="mq-lbl">Harcanan Filament</div>
+    </div>
+    <div class="mq-card green">
+      <div class="mq-val">${filtered.length} <span style="font-size:13px; color:var(--text-muted);">(${totalUnits} ad)</span></div>
+      <div class="mq-lbl">Baskı / Adet</div>
+    </div>
+  `;
+
+  const modelsArr = Object.values(modelMap);
+  const byCount = [...modelsArr].sort((a, b) => b.units - a.units).slice(0, 6);
+  const maxUnits = byCount[0]?.units || 1;
+
+  document.getElementById('analytics-top-models').innerHTML = byCount.length === 0
+    ? `<div style="color:var(--text-muted); font-size:12px;">Bu dönem için kayıt bulunamadı.</div>`
+    : byCount.map(m => `
+      <div class="analytics-bar-row">
+        <div class="analytics-bar-head">
+          <span><strong>${escapeHtml(m.name)}</strong></span>
+          <span style="color:var(--lightning-blue); font-weight:700;">${m.units} adet (${m.count} baskı)</span>
+        </div>
+        <div class="analytics-bar-track">
+          <div class="analytics-bar-fill" style="width:${Math.round((m.units / maxUnits) * 100)}%;"></div>
+        </div>
+      </div>
+    `).join('');
+
+  const byProfit = [...modelsArr].sort((a, b) => b.profit - a.profit).slice(0, 6);
+  const maxProfit = byProfit[0]?.profit || 1;
+
+  document.getElementById('analytics-top-profit').innerHTML = byProfit.length === 0
+    ? `<div style="color:var(--text-muted); font-size:12px;">Bu dönem için kayıt bulunamadı.</div>`
+    : byProfit.map(m => `
+      <div class="analytics-bar-row">
+        <div class="analytics-bar-head">
+          <span><strong>${escapeHtml(m.name)}</strong></span>
+          <span style="color:var(--electric-orange); font-weight:700;">+${m.profit.toFixed(0)} TL</span>
+        </div>
+        <div class="analytics-bar-track">
+          <div class="analytics-bar-fill" style="width:${Math.round((m.profit / maxProfit) * 100)}%; background:var(--gradient-orange);"></div>
+        </div>
+      </div>
+    `).join('');
 }
 
 // 4. MADDE: Tekil silmede amortisman saati ve kârı geri al
@@ -2513,19 +3673,25 @@ function executeImport(mode) {
    ════════════════════════════════════════════════════════════ */
 const GITHUB_PAGES_BASE = 'https://hefey.github.io/3d-print-cost/';
 
-function packAllData() {
+function packAllData(stripImages = false) {
+  const presets = getPresets().map(p => stripImages ? { ...p, image: '' } : p);
+  const history = getHistory().map(h => stripImages ? { ...h, image: '' } : h);
   return {
     filaments: getFilaments(),
     amort: getAmort(),
     profitTiers: getProfitTiers(),
-    presets: getPresets(),
-    history: getHistory(),
+    hourlyTiers: getHourlyTiers(),
+    extraTemplates: getExtraTemplates(),
+    offerTemplate: getOfferTemplate(),
+    brands: getBrands(),
+    presets,
+    history,
     syncTimestamp: new Date().toISOString()
   };
 }
 
 function getSyncPayloadUrl() {
-  const data = packAllData();
+  const data = packAllData(true);
   const jsonStr = JSON.stringify(data);
   // UTF-8 uyumlu Base64 encode
   const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
@@ -2537,11 +3703,20 @@ function getSyncPayloadUrl() {
 function openCloudSyncModal() {
   const modal = document.getElementById('cloud-sync-modal');
   const qrImg = document.getElementById('cloud-qr-img');
+  const qrWrap = document.getElementById('cloud-qr-wrap');
+  const qrWarn = document.getElementById('cloud-qr-warn');
   
   try {
     const syncUrl = getSyncPayloadUrl();
-    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${encodeURIComponent(syncUrl)}`;
-    qrImg.src = qrApiUrl;
+    if (syncUrl.length > 2200) {
+      qrWrap.style.display = 'none';
+      qrWarn.style.display = 'block';
+    } else {
+      qrWrap.style.display = 'inline-block';
+      qrWarn.style.display = 'none';
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${encodeURIComponent(syncUrl)}`;
+      qrImg.src = qrApiUrl;
+    }
   } catch (e) {
     console.error('QR build error:', e);
   }
@@ -2557,17 +3732,16 @@ function copySyncLink() {
   try {
     const syncUrl = getSyncPayloadUrl();
     navigator.clipboard.writeText(syncUrl).then(() => {
-      showToast('Eşitleme linki panoya kopyalandı! 📋 Kendinize WhatsApp/Telegram ile atabilirsiniz.');
+      showToast('Eşitleme linki/kodu panoya kopyalandı! 📋');
     }).catch(() => {
-      // Fallback
-      prompt('Aşağıdaki linki kopyalayıp telefonunuza gönderin:', syncUrl);
+      prompt('Aşağıdaki linki kopyalayıp diğer cihazınıza gönderin:', syncUrl);
     });
   } catch(e) {
     showToast('Kopyalama hatası: ' + e.message, 'error');
   }
 }
 
-function applyPastedSyncLink() {
+function applyPastedSyncLink(mode = 'merge') {
   const input = document.getElementById('cloud-input-code');
   const val = (input?.value || '').trim();
   if (!val) {
@@ -2589,10 +3763,10 @@ function applyPastedSyncLink() {
   try {
     const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(base64Data))));
     const incoming = JSON.parse(jsonStr);
-    executeMergeAllData(incoming);
+    executeMergeAllData(incoming, mode);
     input.value = '';
     closeCloudSyncModal();
-    showToast('Veriler başarıyla bu cihaza aktarıldı! ⚡🎉');
+    showToast(mode === 'replace' ? 'Cihaz birebir eşitlendi! ⚡' : 'Yeni baskılar, kâr ve veriler birleştirildi! 🔄🎉');
     setTimeout(() => location.reload(), 900);
   } catch (err) {
     console.error('Import parse error:', err);
@@ -2609,11 +3783,35 @@ function updateCloudHeaderButton() {
   txt.textContent = 'Cihaz Eşitle (QR)';
 }
 
-// Akıllı Birleştirme
-function executeMergeAllData(incoming) {
+// Akıllı Birleştirme veya Tam Eşitleme
+function executeMergeAllData(incoming, mode = 'merge') {
   if (!incoming) return;
 
-  // Filamentler
+  if (mode === 'replace') {
+    if (Array.isArray(incoming.filaments)) saveFilaments(incoming.filaments);
+    if (Array.isArray(incoming.presets)) {
+      // QR/Link aktarımında resimler kırpıldığı için aynı isimdeki mevcut yerel resmi koru
+      const localPresets = getPresets();
+      const mergedPresets = incoming.presets.map(inP => {
+        if (!inP.image) {
+          const old = localPresets.find(lp => lp.name?.toLowerCase() === inP.name?.toLowerCase());
+          if (old && old.image) return { ...inP, image: old.image };
+        }
+        return inP;
+      });
+      savePresets(mergedPresets);
+    }
+    if (Array.isArray(incoming.history)) saveHistory(incoming.history);
+    if (incoming.amort) saveAmort({ ...DEFAULT_AMORT, ...incoming.amort });
+    if (Array.isArray(incoming.profitTiers)) saveProfitTiersData(incoming.profitTiers);
+    if (Array.isArray(incoming.hourlyTiers)) saveHourlyTiersData(incoming.hourlyTiers);
+    if (Array.isArray(incoming.extraTemplates)) saveExtraTemplatesData(incoming.extraTemplates);
+    if (typeof incoming.offerTemplate === 'string') saveOfferTemplateData(incoming.offerTemplate);
+    if (Array.isArray(incoming.brands)) saveBrands(incoming.brands);
+    return;
+  }
+
+  // 1) Filamentler
   if (incoming.filaments && Array.isArray(incoming.filaments)) {
     const current = getFilaments();
     incoming.filaments.forEach(inF => {
@@ -2631,41 +3829,68 @@ function executeMergeAllData(incoming) {
     saveFilaments(current);
   }
 
-  // Hazır Modeller
+  // 2) Hazır Modeller
   if (incoming.presets && Array.isArray(incoming.presets)) {
     const currentPresets = getPresets();
     incoming.presets.forEach(inP => {
-      const exists = currentPresets.some(cP => cP.name?.toLowerCase() === inP.name?.toLowerCase());
-      if (!exists) {
+      const idx = currentPresets.findIndex(cP => cP.name?.toLowerCase() === inP.name?.toLowerCase());
+      if (idx !== -1) {
+        const keepImg = inP.image || currentPresets[idx].image || '';
+        currentPresets[idx] = { ...currentPresets[idx], ...inP, image: keepImg };
+      } else {
         currentPresets.push({ ...inP, id: inP.id || ('p_' + Date.now() + Math.random().toString(36).substr(2, 4)) });
       }
     });
     savePresets(currentPresets);
   }
 
-  // Kâr Filtreleri
-  if (incoming.profitTiers && Array.isArray(incoming.profitTiers)) {
-    saveProfitTiersData(incoming.profitTiers);
+  // 3) Kâr Filtreleri & Yeni Ayarlar
+  if (incoming.profitTiers && Array.isArray(incoming.profitTiers)) saveProfitTiersData(incoming.profitTiers);
+  if (incoming.hourlyTiers && Array.isArray(incoming.hourlyTiers)) saveHourlyTiersData(incoming.hourlyTiers);
+  if (incoming.extraTemplates && Array.isArray(incoming.extraTemplates)) saveExtraTemplatesData(incoming.extraTemplates);
+  if (incoming.offerTemplate && typeof incoming.offerTemplate === 'string') saveOfferTemplateData(incoming.offerTemplate);
+  if (incoming.brands && Array.isArray(incoming.brands)) {
+    const mergedBrands = Array.from(new Set([...getBrands(), ...incoming.brands]));
+    saveBrands(mergedBrands);
   }
 
-  // Geçmiş
+  // 4) Geçmiş (Yeni eklenenlerin saat ve kârını topla!)
+  let addedHours = 0;
+  let addedProfit = 0;
   if (incoming.history && Array.isArray(incoming.history)) {
     const currentHistory = getHistory();
     incoming.history.forEach(inH => {
       const exists = currentHistory.some(cH => cH.id === inH.id || (cH.date === inH.date && cH.name === inH.name));
-      if (!exists) currentHistory.push(inH);
+      if (!exists) {
+        currentHistory.push(inH);
+        addedHours += (inH.hours || 0);
+        addedProfit += (inH.profit || 0);
+      }
+    });
+    // Tarihe göre yeniden eskiye sırala
+    currentHistory.sort((a, b) => {
+      const da = parseHistoryDate(a).getTime();
+      const db = parseHistoryDate(b).getTime();
+      return db - da;
     });
     saveHistory(currentHistory);
   }
 
-  // Amortisman
-  if (incoming.amort) {
+  // 5) Amortisman (Yeni eklenen baskıları gerçek kâr ve saate ekle)
+  if (incoming.amort || addedHours > 0 || addedProfit > 0) {
     const curA = getAmort();
-    curA.completedHours = Math.max(curA.completedHours || 0, incoming.amort.completedHours || 0);
-    curA.totalProfit = Math.max(curA.totalProfit || 0, incoming.amort.totalProfit || 0);
-    if (incoming.amort.printerPrice && !curA.printerPrice) curA.printerPrice = incoming.amort.printerPrice;
-    if (incoming.amort.nozzlePrice) curA.nozzlePrice = incoming.amort.nozzlePrice;
-    if (incoming.amort.nozzleHours) curA.nozzleHours = incoming.amort.nozzleHours;
+    curA.completedHours = (curA.completedHours || 0) + addedHours;
+    curA.totalProfit = (curA.totalProfit || 0) + addedProfit;
+
+    if (incoming.amort) {
+      if (addedHours === 0) curA.completedHours = Math.max(curA.completedHours, incoming.amort.completedHours || 0);
+      if (addedProfit === 0) curA.totalProfit = Math.max(curA.totalProfit, incoming.amort.totalProfit || 0);
+      if (incoming.amort.printerPrice && !curA.printerPrice) curA.printerPrice = incoming.amort.printerPrice;
+      if (incoming.amort.targetHours) curA.targetHours = incoming.amort.targetHours;
+      if (incoming.amort.nozzlePrice) curA.nozzlePrice = incoming.amort.nozzlePrice;
+      if (incoming.amort.nozzleHours) curA.nozzleHours = incoming.amort.nozzleHours;
+      if (incoming.amort.electricity !== undefined) curA.electricity = incoming.amort.electricity;
+    }
     saveAmort(curA);
   }
 }
@@ -2705,7 +3930,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderFilaments();
   renderPresets();
   renderHistoryTable();
-  renderProfitTiersSettings();
+  renderAllSettings();
   updateCloudHeaderButton();
   checkUrlSyncParam();
 
